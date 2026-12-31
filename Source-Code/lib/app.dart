@@ -1,49 +1,86 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'screens/calculator_screen.dart';
-import 'screens/dashboard_screen.dart';
-import 'screens/guide_screen.dart';
-import 'screens/history_screen.dart';
+import 'features/revision/controller/revision_controller.dart';
+import 'features/revision/presentation/screens/progress_screen.dart';
+import 'features/revision/presentation/screens/revision_home_screen.dart';
+import 'features/revision/presentation/screens/subjects_screen.dart';
 import 'theme/app_theme.dart';
 
-class RainWaterApp extends StatefulWidget {
-  const RainWaterApp({super.key});
+class RevisaApp extends StatefulWidget {
+  const RevisaApp({super.key, this.controller});
+
+  final RevisionController? controller;
 
   @override
-  State<RainWaterApp> createState() => _RainWaterAppState();
+  State<RevisaApp> createState() => _RevisaAppState();
 }
 
-class _RainWaterAppState extends State<RainWaterApp> {
-  final ThemeMode _themeMode = ThemeMode.system;
+class _RevisaAppState extends State<RevisaApp> {
+  late final RevisionController _controller;
+  late final bool _ownsController;
   int _selectedIndex = 0;
 
   @override
-  Widget build(BuildContext context) {
-    final destinations = <Widget>[
-      DashboardScreen(onCalculate: () => setState(() => _selectedIndex = 1)),
-      const CalculatorScreen(),
-      const HistoryScreen(),
-      const GuideScreen(),
-    ];
+  void initState() {
+    super.initState();
+    _ownsController = widget.controller == null;
+    _controller = widget.controller ?? RevisionController();
+    _controller.load();
+  }
 
+  @override
+  void dispose() {
+    if (_ownsController) {
+      _controller.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'RainWater Calculator',
+      title: 'REVISA',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      themeMode: _themeMode,
-      home: Scaffold(
-        body: IndexedStack(index: _selectedIndex, children: destinations),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _selectedIndex,
-          onDestinationSelected: (index) => setState(() => _selectedIndex = index),
-          destinations: const [
-            NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
-            NavigationDestination(icon: Icon(Icons.calculate_outlined), selectedIcon: Icon(Icons.calculate), label: 'Calculate'),
-            NavigationDestination(icon: Icon(Icons.history_outlined), selectedIcon: Icon(Icons.history), label: 'History'),
-            NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'Guide'),
-          ],
-        ),
+      themeMode: ThemeMode.system,
+      home: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, _) {
+          return Scaffold(
+            body: IndexedStack(
+              index: _selectedIndex,
+              children: [
+                RevisionHomeScreen(controller: _controller),
+                SubjectsScreen(controller: _controller),
+                ProgressScreen(controller: _controller),
+              ],
+            ),
+            bottomNavigationBar: NavigationBar(
+              selectedIndex: _selectedIndex,
+              onDestinationSelected: (index) {
+                setState(() => _selectedIndex = index);
+              },
+              destinations: const [
+                NavigationDestination(
+                  icon: Icon(Icons.home_outlined),
+                  selectedIcon: Icon(Icons.home),
+                  label: 'Home',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.auto_stories_outlined),
+                  selectedIcon: Icon(Icons.auto_stories),
+                  label: 'Subjects',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.donut_large_outlined),
+                  selectedIcon: Icon(Icons.donut_large),
+                  label: 'Progress',
+                ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }

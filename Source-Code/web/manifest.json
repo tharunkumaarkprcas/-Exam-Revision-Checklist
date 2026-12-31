@@ -1,11 +1,11 @@
 {
-    "name": "rainwater_calculator",
-    "short_name": "rainwater_calculator",
+    "name": "REVISA",
+    "short_name": "REVISA",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Subject-wise and chapter-wise exam revision checklists.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

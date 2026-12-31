@@ -6,7 +6,7 @@ class CalculatorScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Rainwater calculator')),
+      appBar: AppBar(title: const Text('Revision subjects')),
       body: const Center(child: Text('Calculator')),
     );
   }

@@ -1,6 +1,8 @@
 # Source-Code/
 
-The Flutter application lives here. All `flutter` commands run from this folder.
+REVISA is a Flutter exam revision app. Its features are organized by subject,
+chapter, topic checklist, and saved progress. All `flutter` commands run from
+this folder.
 
 ```powershell
 cd Source-Code
