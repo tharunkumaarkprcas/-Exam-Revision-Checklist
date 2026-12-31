@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../widgets/progress_card.dart';
 import '../../../../widgets/subject_card.dart';
+import '../../../../theme/app_design.dart';
 import '../../controller/revision_controller.dart';
 import 'subject_detail_screen.dart';
 
@@ -15,26 +16,31 @@ class RevisionHomeScreen extends StatelessWidget {
     final subjects = controller.subjects;
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.xl,
+          AppSpacing.lg,
+          AppSpacing.xl,
+          AppSpacing.xxl,
+        ),
         children: [
           Text(
             'REVISA',
             style: Theme.of(context).textTheme.headlineMedium
                 ?.copyWith(fontWeight: FontWeight.w900, letterSpacing: -0.5),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpacing.xs),
           Text(
             'Plan less. Revise smarter.',
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: AppSpacing.xl),
           ProgressCard(
             completed: controller.completedTopics,
             total: controller.totalTopics,
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpacing.xxl),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -51,7 +57,7 @@ class RevisionHomeScreen extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
           LayoutBuilder(
             builder: (context, constraints) {
               final columns = constraints.maxWidth >= 700 ? 3 : 2;

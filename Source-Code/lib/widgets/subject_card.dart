@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../features/revision/models/revision_subject.dart';
+import '../theme/app_design.dart';
 
 class SubjectCard extends StatelessWidget {
   const SubjectCard({super.key, required this.subject, required this.onTap});
@@ -29,7 +30,7 @@ class SubjectCard extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpacing.lg),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -38,11 +39,11 @@ class SubjectCard extends StatelessWidget {
                 height: 44,
                 decoration: BoxDecoration(
                   color: colors.secondaryContainer,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(AppRadii.md),
                 ),
                 child: Icon(_icon, color: colors.onSecondaryContainer),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: AppSpacing.md),
               Text(
                 subject.name,
                 style: Theme.of(context).textTheme.titleMedium

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/app_design.dart';
+
 class ProgressCard extends StatelessWidget {
   const ProgressCard({super.key, required this.completed, required this.total});
 
@@ -12,9 +14,11 @@ class ProgressCard extends StatelessWidget {
     final progress = total == 0 ? 0.0 : completed / total;
 
     return Card(
-      color: colors.primaryContainer,
+      color: Theme.of(context).brightness == Brightness.dark
+          ? AppColors.darkPrimaryContainer
+          : AppColors.primaryContainer,
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(AppSpacing.xl),
         child: Row(
           children: [
             SizedBox(
@@ -36,7 +40,7 @@ class ProgressCard extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 18),
+            const SizedBox(width: AppSpacing.lg),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

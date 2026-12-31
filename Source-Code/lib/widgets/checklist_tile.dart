@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/app_design.dart';
+
 class ChecklistTile extends StatelessWidget {
   const ChecklistTile({
     super.key,
@@ -16,13 +18,15 @@ class ChecklistTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Card(
-      margin: const EdgeInsets.only(bottom: 8),
+      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: CheckboxListTile(
         value: isCompleted,
         onChanged: (value) => onChanged(value ?? false),
         controlAffinity: ListTileControlAffinity.leading,
         activeColor: colors.primary,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.lg),
+        ),
         title: Text(
           title,
           style: TextStyle(
