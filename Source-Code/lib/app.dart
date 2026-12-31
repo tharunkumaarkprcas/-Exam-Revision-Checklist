@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'features/onboarding/onboarding_screen.dart';
+import 'features/onboarding/onboarding_service.dart';
 import 'features/revision/controller/revision_controller.dart';
 import 'features/revision/presentation/screens/planner_screen.dart';
 import 'features/revision/presentation/screens/profile_screen.dart';
@@ -20,6 +22,9 @@ class RevisaApp extends StatefulWidget {
 class _RevisaAppState extends State<RevisaApp> {
   late final RevisionController _controller;
   late final bool _ownsController;
+  final OnboardingService _onboardingService = OnboardingService();
+  bool _onboardingLoaded = false;
+  bool _showOnboarding = true;
   int _selectedIndex = 0;
 
   @override
@@ -28,6 +33,20 @@ class _RevisaAppState extends State<RevisaApp> {
     _ownsController = widget.controller == null;
     _controller = widget.controller ?? RevisionController();
     _controller.load();
+    _loadOnboarding();
+  }
+
+  Future<void> _loadOnboarding() async {
+    final completed = await _onboardingService.isCompleted();
+    if (!mounted) return;
+    setState(() {
+      _showOnboarding = !completed;
+      _onboardingLoaded = true;
+    });
+  }
+
+  void _finishOnboarding() {
+    setState(() => _showOnboarding = false);
   }
 
   @override
@@ -52,120 +71,124 @@ class _RevisaAppState extends State<RevisaApp> {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.system,
-      home: AnimatedBuilder(
-        animation: _controller,
-        builder: (context, _) {
-          final pages = <Widget>[
-            RevisionHomeScreen(controller: _controller),
-            SubjectsScreen(controller: _controller),
-            PlannerScreen(controller: _controller),
-            ProgressScreen(controller: _controller),
-            const ProfileScreen(),
-          ];
+      home: !_onboardingLoaded
+          ? const Scaffold(body: Center(child: CircularProgressIndicator()))
+          : _showOnboarding
+          ? OnboardingScreen(onFinished: _finishOnboarding)
+          : AnimatedBuilder(
+              animation: _controller,
+              builder: (context, _) {
+                final pages = <Widget>[
+                  RevisionHomeScreen(controller: _controller),
+                  SubjectsScreen(controller: _controller),
+                  PlannerScreen(controller: _controller),
+                  ProgressScreen(controller: _controller),
+                  const ProfileScreen(),
+                ];
 
-          return LayoutBuilder(
-            builder: (context, constraints) {
-              final wideLayout = constraints.maxWidth >= 900;
+                return LayoutBuilder(
+                  builder: (context, constraints) {
+                    final wideLayout = constraints.maxWidth >= 900;
 
-              if (wideLayout) {
-                return Scaffold(
-                  body: Row(
-                    children: [
-                      NavigationRail(
+                    if (wideLayout) {
+                      return Scaffold(
+                        body: Row(
+                          children: [
+                            NavigationRail(
+                              selectedIndex: _selectedIndex,
+                              onDestinationSelected: _selectDestination,
+                              labelType: NavigationRailLabelType.all,
+                              leading: const Padding(
+                                padding: EdgeInsets.only(top: 12, bottom: 18),
+                                child: Text(
+                                  'REVISA',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w900,
+                                    letterSpacing: 0.6,
+                                  ),
+                                ),
+                              ),
+                              destinations: const [
+                                NavigationRailDestination(
+                                  icon: Icon(Icons.home_outlined),
+                                  selectedIcon: Icon(Icons.home),
+                                  label: Text('Home'),
+                                ),
+                                NavigationRailDestination(
+                                  icon: Icon(Icons.auto_stories_outlined),
+                                  selectedIcon: Icon(Icons.auto_stories),
+                                  label: Text('Subjects'),
+                                ),
+                                NavigationRailDestination(
+                                  icon: Icon(Icons.calendar_month_outlined),
+                                  selectedIcon: Icon(Icons.calendar_month),
+                                  label: Text('Planner'),
+                                ),
+                                NavigationRailDestination(
+                                  icon: Icon(Icons.donut_large_outlined),
+                                  selectedIcon: Icon(Icons.donut_large),
+                                  label: Text('Progress'),
+                                ),
+                                NavigationRailDestination(
+                                  icon: Icon(Icons.person_outline),
+                                  selectedIcon: Icon(Icons.person),
+                                  label: Text('Profile'),
+                                ),
+                              ],
+                            ),
+                            const VerticalDivider(width: 1),
+                            Expanded(
+                              child: _TabPageTransition(
+                                selectedIndex: _selectedIndex,
+                                pages: pages,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }
+
+                    return Scaffold(
+                      body: _TabPageTransition(
+                        selectedIndex: _selectedIndex,
+                        pages: pages,
+                      ),
+                      bottomNavigationBar: NavigationBar(
                         selectedIndex: _selectedIndex,
                         onDestinationSelected: _selectDestination,
-                        labelType: NavigationRailLabelType.all,
-                        leading: const Padding(
-                          padding: EdgeInsets.only(top: 12, bottom: 18),
-                          child: Text(
-                            'REVISA',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 0.6,
-                            ),
-                          ),
-                        ),
                         destinations: const [
-                          NavigationRailDestination(
+                          NavigationDestination(
                             icon: Icon(Icons.home_outlined),
                             selectedIcon: Icon(Icons.home),
-                            label: Text('Home'),
+                            label: 'Home',
                           ),
-                          NavigationRailDestination(
+                          NavigationDestination(
                             icon: Icon(Icons.auto_stories_outlined),
                             selectedIcon: Icon(Icons.auto_stories),
-                            label: Text('Subjects'),
+                            label: 'Subjects',
                           ),
-                          NavigationRailDestination(
+                          NavigationDestination(
                             icon: Icon(Icons.calendar_month_outlined),
                             selectedIcon: Icon(Icons.calendar_month),
-                            label: Text('Planner'),
+                            label: 'Planner',
                           ),
-                          NavigationRailDestination(
+                          NavigationDestination(
                             icon: Icon(Icons.donut_large_outlined),
                             selectedIcon: Icon(Icons.donut_large),
-                            label: Text('Progress'),
+                            label: 'Progress',
                           ),
-                          NavigationRailDestination(
+                          NavigationDestination(
                             icon: Icon(Icons.person_outline),
                             selectedIcon: Icon(Icons.person),
-                            label: Text('Profile'),
+                            label: 'Profile',
                           ),
                         ],
                       ),
-                      const VerticalDivider(width: 1),
-                      Expanded(
-                        child: _TabPageTransition(
-                          selectedIndex: _selectedIndex,
-                          pages: pages,
-                        ),
-                      ),
-                    ],
-                  ),
+                    );
+                  },
                 );
-              }
-
-              return Scaffold(
-                body: _TabPageTransition(
-                  selectedIndex: _selectedIndex,
-                  pages: pages,
-                ),
-                bottomNavigationBar: NavigationBar(
-                  selectedIndex: _selectedIndex,
-                  onDestinationSelected: _selectDestination,
-                  destinations: const [
-                    NavigationDestination(
-                      icon: Icon(Icons.home_outlined),
-                      selectedIcon: Icon(Icons.home),
-                      label: 'Home',
-                    ),
-                    NavigationDestination(
-                      icon: Icon(Icons.auto_stories_outlined),
-                      selectedIcon: Icon(Icons.auto_stories),
-                      label: 'Subjects',
-                    ),
-                    NavigationDestination(
-                      icon: Icon(Icons.calendar_month_outlined),
-                      selectedIcon: Icon(Icons.calendar_month),
-                      label: 'Planner',
-                    ),
-                    NavigationDestination(
-                      icon: Icon(Icons.donut_large_outlined),
-                      selectedIcon: Icon(Icons.donut_large),
-                      label: 'Progress',
-                    ),
-                    NavigationDestination(
-                      icon: Icon(Icons.person_outline),
-                      selectedIcon: Icon(Icons.person),
-                      label: 'Profile',
-                    ),
-                  ],
-                ),
-              );
-            },
-          );
-        },
-      ),
+              },
+            ),
     );
   }
 }
