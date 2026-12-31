@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_design.dart';
 import 'demo_auth_service.dart';
+import 'forgot_password_screen.dart';
 
 enum AuthMode { login, signUp }
 
@@ -242,6 +243,21 @@ class _AuthScreenState extends State<AuthScreen> {
                             : Text(isSignUp ? 'Create account' : 'Log in'),
                       ),
                       const SizedBox(height: AppSpacing.md),
+                      if (!isSignUp)
+                        TextButton(
+                          onPressed: _submitting
+                              ? null
+                              : () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => ForgotPasswordScreen(
+                                        initialEmail: _emailController.text,
+                                      ),
+                                    ),
+                                  );
+                                },
+                          child: const Text('Forgot password?'),
+                        ),
                       TextButton(
                         onPressed: _submitting
                             ? null

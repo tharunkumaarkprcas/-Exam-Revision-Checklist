@@ -131,4 +131,44 @@ void main() {
 
     expect(find.text('Alex'), findsOneWidget);
   });
+
+  testWidgets('Forgot password validates and shows demo confirmation', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      'revisa.onboarding_completed': true,
+    });
+    await tester.pumpWidget(const RevisaApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Local demo account'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Forgot password?'));
+    await tester.pumpAndSettle();
+    expect(find.text('Reset your password'), findsOneWidget);
+
+    await tester.tap(find.text('Continue with demo'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter your email'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Email'),
+      'student@example.com',
+    );
+    await tester.tap(find.text('Continue with demo'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Demo request confirmed'), findsOneWidget);
+    expect(
+      find.text('No email was sent and no password was changed.'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Back to login'));
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome back'), findsOneWidget);
+  });
 }
