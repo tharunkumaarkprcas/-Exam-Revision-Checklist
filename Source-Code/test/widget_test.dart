@@ -11,6 +11,16 @@ void main() {
 
     expect(find.text('REVISA'), findsOneWidget);
     expect(find.text('Subjects'), findsOneWidget);
+    expect(find.text('Planner'), findsOneWidget);
     expect(find.text('Progress'), findsOneWidget);
+    expect(find.text('Profile'), findsOneWidget);
+
+    await tester.tap(find.text('Planner'));
+    await tester.pumpAndSettle();
+    expect(find.text('Revision week'), findsOneWidget);
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    expect(find.text('Student'), findsOneWidget);
   });
 }

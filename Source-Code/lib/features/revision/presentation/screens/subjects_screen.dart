@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../widgets/subject_card.dart';
+import '../../../../theme/app_design.dart';
 import '../../controller/revision_controller.dart';
 import 'subject_detail_screen.dart';
 
@@ -18,7 +19,12 @@ class SubjectsScreen extends StatelessWidget {
         builder: (context, constraints) {
           final columns = constraints.maxWidth >= 700 ? 3 : 2;
           return GridView.builder(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.xl,
+              AppSpacing.sm,
+              AppSpacing.xl,
+              AppSpacing.xxl,
+            ),
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: columns,
               crossAxisSpacing: 12,
@@ -32,11 +38,33 @@ class SubjectsScreen extends StatelessWidget {
                 subject: subject,
                 onTap: () {
                   Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => SubjectDetailScreen(
-                        subject: subject,
-                        controller: controller,
+                    PageRouteBuilder<void>(
+                      transitionDuration: const Duration(milliseconds: 220),
+                      reverseTransitionDuration: const Duration(
+                        milliseconds: 180,
                       ),
+                      pageBuilder: (_, animation, secondaryAnimation) =>
+                          SubjectDetailScreen(
+                            subject: subject,
+                            controller: controller,
+                          ),
+                      transitionsBuilder:
+                          (_, animation, secondaryAnimation, child) {
+                            final curved = CurvedAnimation(
+                              parent: animation,
+                              curve: Curves.easeOutCubic,
+                            );
+                            return FadeTransition(
+                              opacity: curved,
+                              child: SlideTransition(
+                                position: Tween<Offset>(
+                                  begin: const Offset(0, 0.02),
+                                  end: Offset.zero,
+                                ).animate(curved),
+                                child: child,
+                              ),
+                            );
+                          },
                     ),
                   );
                 },
