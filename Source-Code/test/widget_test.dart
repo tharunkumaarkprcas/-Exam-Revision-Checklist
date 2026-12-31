@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:revisa/app.dart';
@@ -64,5 +65,70 @@ void main() {
 
     expect(find.text('REVISA'), findsOneWidget);
     expect(find.text('Organise your subjects'), findsNothing);
+  });
+
+  testWidgets('Profile opens demo login and validates fields', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'revisa.onboarding_completed': true,
+    });
+    await tester.pumpWidget(const RevisaApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Local demo account'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.textContaining('not production-secure'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Log in'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter your email'), findsOneWidget);
+    expect(find.text('Enter your password'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Email'),
+      'student@example.com',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Password'),
+      'demo123',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Log in'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('student@example.com'), findsOneWidget);
+  });
+
+  testWidgets('Sign-up navigates and accepts a demo profile', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'revisa.onboarding_completed': true,
+    });
+    await tester.pumpWidget(const RevisaApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Local demo account'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('New to REVISA? Create an account'));
+    await tester.pumpAndSettle();
+    expect(find.text('Create account'), findsWidgets);
+
+    await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'Alex');
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Email'),
+      'alex@example.com',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Password'),
+      'demo123',
+    );
+    await tester.tap(find.text('Create account').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Alex'), findsOneWidget);
   });
 }
